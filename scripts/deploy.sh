@@ -23,6 +23,7 @@ rsync -a --delete \
     --exclude='/nginx' \
     --exclude='/README.md' \
     --exclude='/agent' \
+    --exclude='/systemd' \
     --exclude='/projects' \
     "$REPO"/ "$SITE"/
 
