@@ -106,6 +106,42 @@ header h1 {
 }
 .about p:last-child { margin-bottom: 0; }
 
+#projects h2 {
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-weight: 500;
+  margin-bottom: 1rem;
+}
+#projects ul { list-style: none; }
+#projects li {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+#projects li:last-child { border-bottom: 0; }
+#projects li a {
+  color: var(--fg);
+  font-size: 1rem;
+  font-weight: 500;
+}
+#projects li a:hover { color: var(--accent-2); text-decoration: none; }
+#projects .meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  color: var(--dim);
+  letter-spacing: 0.04em;
+}
+#projects .empty {
+  color: var(--muted);
+  font-size: 0.92rem;
+  border-bottom: 0;
+  padding: 0.5rem 0;
+}
+
 footer {
   margin-top: 3rem;
   padding-top: 1.5rem;
