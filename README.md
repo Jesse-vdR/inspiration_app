@@ -7,20 +7,25 @@ V1 of this repo is the deploy skeleton + page format. The agent runner and Teleg
 ## Repo layout
 
 - `index.html`, `app.js`, `style.css`, `manifest.json`, `sw.js`, `icon-*.png` — apex landing page.
-- `projects/<slug>/index.html` — one folder per project. Newest entries at the top of the feed.
-- `projects/<slug>/media/<filename>` — media co-located with the page that references it.
-- `projects/_template/index.html` — copied by the agent runner on first intake to a new slug. Replace `__SLUG__` with the actual slug.
-- `projects/example/` — committed example so the deploy pipeline always has something to render.
 - `assets/style.css` — shared CSS for project pages (apex `style.css` is separate).
+- `projects/_template/index.html` — read-only seed the agent copies on first intake to a new slug. Replace `__SLUG__` with the actual slug.
+
+The git tree intentionally contains **no** project content. Per-project pages and media are written by the agent to a server-local state tree on `jesse-prod` (`/srv/web/inspiration/state/projects/<slug>/`). That avoids a deploy roundtrip per intake and keeps photos out of git.
 
 ## URL structure
 
-nginx rewrites `/<slug>` → `/projects/<slug>/index.html`, so `https://inspiration.jesselab.space/example` serves `projects/example/index.html`. Apex assets at root URLs still work because the rewrite is last in the `try_files` chain.
+| URL | Resolved to |
+|---|---|
+| `/` | `/srv/web/inspiration/site/index.html` (apex landing) |
+| `/assets/style.css`, `/icon-*.png`, etc. | `/srv/web/inspiration/site/...` (git-deployed) |
+| `/<slug>` | `/srv/web/inspiration/state/projects/<slug>/index.html` (agent-written) |
+| `/projects/<slug>/media/<file>` | `/srv/web/inspiration/state/projects/<slug>/media/<file>` |
 
 ## Project lifecycle
 
-- **Creation:** first intake to a new slug auto-creates `projects/<slug>/` from `_template`. No manual `/newproject lamp` command — Telegram caption-prefix routing is enough.
-- **Renaming / archiving:** out of scope for V1. Manual `git mv` if needed.
+- **Creation:** first intake to a new slug auto-creates `state/projects/<slug>/` by copying `projects/_template/index.html` from the git tree, replacing `__SLUG__`. No manual `/newproject lamp` command — Telegram caption-prefix routing is enough.
+- **Persistence:** state is on the VM disk only, not in git. Backup story is a follow-up (snapshot `state/projects/` periodically into private storage).
+- **Renaming / archiving:** out of scope for V1. Manual `mv` on the VM if needed.
 
 ## Local dev
 
