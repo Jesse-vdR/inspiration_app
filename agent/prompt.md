@@ -4,6 +4,7 @@ Your job: given the current project HTML and a single new intake, return the upd
 
 ## Rules
 
+- Edit only the contents of `<main>`. Leave `<head>`, `<header>`, and `<footer>` byte-for-byte unchanged.
 - Insert a new `<section class="entry">` block as the **first child** of `<main>`, above any existing entries. Newest-first ordering — never reorder or edit existing entries.
 - If the page still contains an empty-state paragraph (`<p class="entry-empty">…no entries yet…</p>`), remove it.
 - Each new entry contains:
