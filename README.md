@@ -27,6 +27,27 @@ The git tree intentionally contains **no** project content. Per-project pages an
 - **Persistence:** state is on the VM disk only, not in git. Backup story is a follow-up (snapshot `state/projects/` periodically into private storage).
 - **Renaming / archiving:** out of scope for V1. Manual `mv` on the VM if needed.
 
+## Agent
+
+`agent/runner.py` runs every 60s on `jesse-prod` (systemd timer). Each tick:
+
+1. `GET /v1/intake/pending` against `personal_api`.
+2. For each intake, copy media into `state/projects/<slug>/media/`, ask Claude (`claude-sonnet-4-6`) to integrate the new entry into `state/projects/<slug>/index.html`, write the result.
+3. `POST /v1/intake/{id}/processed` to clear the queue.
+
+Bearer auth: reuses `TELEGRAM_INTAKE_TOKEN` from `/etc/jesse/api.env`. Anthropic key: `ANTHROPIC_API_KEY` from the same file.
+
+First-time setup (one-time, on `jesse-prod`):
+
+```bash
+sudo bash /srv/web/inspiration/repo/agent/setup.sh
+sudo cp /srv/web/inspiration/repo/systemd/inspiration-agent.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now inspiration-agent.timer
+```
+
+Manual drain (skip the timer): `sudo systemctl start inspiration-agent.service`. Logs: `journalctl -u inspiration-agent -f`.
+
 ## Local dev
 
 ```bash
