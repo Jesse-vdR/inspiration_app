@@ -1,3 +1,5 @@
+import { Shell } from "/shell/shell.js";
+
 const API = location.hostname === "localhost" || location.hostname === "127.0.0.1"
   ? "http://localhost:8000"
   : "https://api.jesselab.space";
@@ -8,31 +10,14 @@ if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
 }
 
-const auth = document.getElementById("auth");
-if (auth) renderAuth();
+Shell.mount({
+  mode: "subapp",
+  apiBase: API,
+  homeUrl: "https://jesselab.space/",
+});
 
 const projectsSection = document.getElementById("projects");
 if (projectsSection) renderProjects();
-
-async function renderAuth() {
-  try {
-    const res = await fetch(`${API}/v1/me`, { credentials: "include" });
-    if (res.ok) {
-      const u = await res.json();
-      const label = u.name || u.display_name || u.email;
-      auth.innerHTML = `
-        ${u.avatar_url ? `<img src="${u.avatar_url}" alt="">` : ""}
-        <span>${label}</span>
-        <button id="logout">sign out</button>`;
-      document.getElementById("logout").onclick = signOut;
-    } else {
-      const next = encodeURIComponent(location.origin + "/");
-      auth.innerHTML = `<a href="${API}/v1/auth/google/login?next=${next}">sign in with Google</a>`;
-    }
-  } catch {
-    auth.innerHTML = `<span class="dim">api unreachable</span>`;
-  }
-}
 
 async function renderProjects() {
   let projects;
@@ -44,17 +29,20 @@ async function renderProjects() {
     return;
   }
 
-  const ul = projectsSection.querySelector("ul");
+  const list = document.getElementById("projects-list");
   if (projects.length === 0) {
-    ul.innerHTML = `<li class="empty">no projects yet — send a Telegram message to start one</li>`;
+    list.innerHTML = `<p class="ins-feed-empty">No projects yet — send a tagged Telegram message to start one.</p>`;
   } else {
-    ul.innerHTML = projects.map(p => `
-      <li>
-        <a href="/${p.slug}">${p.slug}</a>
-        <span class="meta">${p.entry_count} ${p.entry_count === 1 ? "entry" : "entries"} · ${relTime(p.last_intake_at)}</span>
-      </li>`).join("");
+    list.innerHTML = projects.map((p) => `
+      <a class="shell-feed-item" href="/${escapeAttr(p.slug)}">
+        <div class="ins-feed-meta">
+          <span class="slug">${escapeHTML(p.slug)}</span>
+          <span class="count">${p.entry_count} ${p.entry_count === 1 ? "entry" : "entries"} · ${relTime(p.last_intake_at)}</span>
+        </div>
+        <span class="ins-feed-title">${escapeHTML(p.title || p.slug)}</span>
+      </a>`).join("");
   }
-  document.querySelector(".about").hidden = true;
+  document.querySelector(".ins-about").hidden = true;
   projectsSection.hidden = false;
 }
 
@@ -68,7 +56,11 @@ function relTime(iso) {
   return `${Math.floor(s / 31536000)}y ago`;
 }
 
-async function signOut() {
-  await fetch(`${API}/v1/auth/logout`, { method: "POST", credentials: "include" });
-  location.reload();
+function escapeHTML(s) {
+  return String(s).replace(/[&<>"']/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function escapeAttr(s) {
+  return String(s).replace(/["<>&]/g, (c) =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
